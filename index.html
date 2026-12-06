@@ -1671,6 +1671,8 @@ addEventListener('temachange', themeIconUpdate);
     const iso = data => data.toLocaleDateString('sv');  // AAAA-MM-DD no fuso do celular
     const ddmm = dia => `${dia.slice(8, 10)}/${dia.slice(5, 7)}`;
     const reais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    // Chuva: inteiro a partir de 1 mm, uma casa abaixo disso (0,2 mm)
+    const milimetros = mm => mm.toLocaleString('pt-BR', { maximumFractionDigits: mm < 1 ? 1 : 0 });
 
     // Há quanto tempo o clima foi buscado: agora, minutos, horas ou dias
     function haQuanto(quando) {
@@ -1705,6 +1707,20 @@ addEventListener('temachange', themeIconUpdate);
         }
     }
 
+    // As buscas do histórico vão uma por vez, com uma pausa entre elas: a API recusa (429)
+    // uma rajada de pedidos. Uma recusa ganha uma nova tentativa depois de 2 s.
+    const espera = ms => new Promise(pronto => setTimeout(pronto, ms));
+    let filaHistorico = Promise.resolve();
+    function historico(url) {
+        const vez = filaHistorico.then(() => json(url).catch(async erro => {
+            if (!erro.message.startsWith('429')) throw erro;
+            await espera(2000);
+            return json(url);
+        }));
+        filaHistorico = vez.catch(() => {}).then(() => espera(300));
+        return vez;
+    }
+
     async function lugar(cidade) {
         if (!dados.lugares[cidade.id]) {
             const r = await json('https://geocoding-api.open-meteo.com/v1/search?count=1'
@@ -1717,20 +1733,44 @@ addEventListener('temachange', themeIconUpdate);
         return dados.lugares[cidade.id];
     }
 
-    // Céu, mínima, máxima e chance de chuva vêm da previsão; a chance de neve é a fração das
-    // variações dos modelos ECMWF e GFS que preveem neve em alguma hora do dia. As duas buscas
-    // correm em paralelo e cada uma redesenha ao chegar: a de neve é bem mais lenta.
+    // Dia passado mostra o que aconteceu: céu, mínima, máxima e chuva em mm. Dia até 16 dias à
+    // frente mostra a previsão: céu, mínima, máxima e chance de chuva; a chance de neve é a
+    // fração das variações dos modelos ECMWF e GFS que preveem neve em alguma hora do dia. As
+    // buscas correm em paralelo e cada uma redesenha ao chegar: a de neve é bem mais lenta.
     async function buscarClima(cidade) {
         const hoje = new Date();
         const limite = new Date(hoje);
         limite.setDate(hoje.getDate() + DIAS_PREVISAO - 1);
         const dias = cidade.dias.map(d => d.dataset.dia);
-        if (!dias.some(d => d >= iso(hoje) && d <= iso(limite))) return;
+        const clima = dados.clima[cidade.id] ??= {};
+        // Ontem ainda pode ser revisado pela API e é buscado a cada abertura. Quando vira
+        // anteontem, a busca seguinte é a última: o valor fica definitivo e não se busca mais.
+        const ontem = new Date(hoje);
+        ontem.setDate(hoje.getDate() - 1);
+        const passados = dias.filter(d => d < iso(hoje) && !clima[d]?.definitivo);
+        const futuros = dias.filter(d => d >= iso(hoje) && d <= iso(limite));
+        if (!passados.length && !futuros.length) return;
 
         const { lat, lon } = await lugar(cidade);
+        // Dias que já passaram: o tempo que fez. A API histórica cobre de ontem para trás sem
+        // limite; a de previsão só os últimos 3 meses.
+        const registro = !passados.length ? null : historico(
+            'https://historical-forecast-api.open-meteo.com/v1/forecast?'
+            + `latitude=${lat}&longitude=${lon}&timezone=auto`
+            + `&start_date=${passados[0]}&end_date=${passados.at(-1)}`
+            + '&daily=weather_code,temperature_2m_min,temperature_2m_max,precipitation_sum')
+            .then(({ daily: d }) => {
+                d.time.forEach((dia, i) => {
+                    if (!passados.includes(dia) || d.temperature_2m_max[i] == null) return;
+                    clima[dia] = { ceu: d.weather_code[i], min: d.temperature_2m_min[i],
+                        max: d.temperature_2m_max[i], mm: d.precipitation_sum[i], real: true,
+                        definitivo: dia < iso(ontem) };
+                });
+                atualizar();
+            });
+        if (!futuros.length) return registro;
         const base = `latitude=${lat}&longitude=${lon}&timezone=auto`
             + `&forecast_days=${DIAS_PREVISAO}`;
-        const clima = dados.clima[cidade.id] ??= {};
         const previsao = json('https://api.open-meteo.com/v1/forecast?' + base
             + '&daily=weather_code,temperature_2m_min,temperature_2m_max,'
             + 'precipitation_probability_max').then(({ daily: d }) => {
@@ -1762,7 +1802,7 @@ addEventListener('temachange', themeIconUpdate);
             }
             atualizar();
         });
-        await Promise.allSettled([previsao, neve]);
+        await Promise.allSettled([registro, previsao, neve]);
     }
 
     // Só feriados públicos: os escolares e os bancários não fecham comércio nem atrações
@@ -1812,15 +1852,22 @@ addEventListener('temachange', themeIconUpdate);
                 faixa.nextElementSibling.remove();
             }
             const c = clima[dia];
-            if (c && c.min != null && c.max != null) {
+            // Previsão de um dia que já passou não vale mais: só mostra o registro real
+            const vale = c && (c.real || dia >= iso(new Date()));
+            if (vale && c.min != null && c.max != null) {
                 const icone = (CEU.find(([de, ate]) => c.ceu >= de && c.ceu <= ate) || [])[2];
                 const partes = [icone, `${Math.round(c.min)}°/${Math.round(c.max)}°`];
-                if (c.chuva != null) partes.push(`💧${c.chuva}%`);
+                if (c.real) { if (c.mm >= 0.1) partes.push(`💧${milimetros(c.mm)} mm`); }
+                else if (c.chuva != null) partes.push(`💧${c.chuva}%`);
                 if (c.neve > 1) partes.push(`❄️${c.neve}%`);
                 const texto = document.createElement('span');
                 texto.className = 'clima-dia';
                 texto.textContent = partes.filter(Boolean).join(' ');
-                if (c.buscado) {
+                if (c.real) {
+                    const rotulo = document.createElement('small');
+                    rotulo.textContent = ' · real';
+                    texto.append(rotulo);
+                } else if (c.buscado) {
                     const idade = document.createElement('small');
                     idade.textContent = ` · ${haQuanto(c.buscado)}`;
                     texto.append(idade);
