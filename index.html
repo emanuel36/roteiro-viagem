@@ -871,6 +871,7 @@
             border-radius: 6px; background: var(--sunken); color: var(--ink);
             border: 1px solid var(--line); font: 500 12.5px var(--font-mono); white-space: nowrap; }
         .selo-moeda small { color: var(--muted); font-size: 10px; }
+        .selo-moeda.velho small { color: var(--warn); }
         /* Clima que não cabe ao lado da data desce inteiro para a linha de baixo */
         .date-pill[data-dia] { justify-content: space-between; flex-wrap: wrap; gap: 2px 8px;
             min-width: 0; }
@@ -1644,8 +1645,10 @@ addEventListener('temachange', themeIconUpdate);
     const CHAVE = 'ferramentas.roteiro.dados';
     const DIAS_PREVISAO = 16;
     const URLS_CAMBIO = [
-        'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/brl.json',
+        // Primeiro a fonte que nunca fica velha; o jsDelivr atrasa @latest e manda o celular
+        // guardar o arquivo por 7 dias, então só serve de reserva
         'https://latest.currency-api.pages.dev/v1/currencies/brl.json',
+        'https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/brl.json',
     ];
     // Códigos de tempo da OMM: [de, até, ícone]
     const CEU = [[0, 0, '☀️'], [1, 2, '🌤️'], [3, 3, '☁️'], [45, 48, '🌫️'], [51, 57, '🌦️'],
@@ -1664,7 +1667,7 @@ addEventListener('temachange', themeIconUpdate);
     dados.clima ??= {};
     dados.feriados ??= {};
 
-    const json = url => fetch(url).then(r => {
+    const json = (url, opcoes) => fetch(url, opcoes).then(r => {
         if (!r.ok) throw new Error(`${r.status} ${url}`);
         return r.json();
     });
@@ -1699,7 +1702,8 @@ addEventListener('temachange', themeIconUpdate);
         const moedas = [...new Set(cidades.map(c => c.moeda.toLowerCase()))];
         for (const url of URLS_CAMBIO) {
             try {
-                const r = await json(url);
+                // 5 s por fonte: se uma travar, a seguinte ainda é tentada
+                const r = await json(url, { cache: 'no-cache', signal: AbortSignal.timeout(5000) });
                 dados.cambio = { data: r.date,
                     taxas: Object.fromEntries(moedas.map(m => [m, r.brl[m]])) };
                 return;
@@ -1838,7 +1842,10 @@ addEventListener('temachange', themeIconUpdate);
         const data = document.createElement('small');
         selo.className = 'selo-moeda';
         selo.textContent = `${local.format(unidade)} = ${reais.format(unidade / porReal)}`;
-        data.textContent = ddmm(dados.cambio.data);
+        // A API publica um valor por dia, datado em UTC: à noite no Brasil a data já pode ser
+        // a de amanhã, que também conta como a cotação de hoje. Dois dias sem atualizar é velho.
+        data.textContent = dados.cambio.data >= iso(new Date()) ? 'hoje' : ddmm(dados.cambio.data);
+        selo.classList.toggle('velho', Date.now() - new Date(dados.cambio.data) > 2 * 864e5);
         selo.append(data);
         cidade.slide.querySelector('h2').append(selo);
     }
