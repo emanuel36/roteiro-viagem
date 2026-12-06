@@ -1,0 +1,21 @@
+# Roteiro de viagem
+
+Guia de bolso de uma viagem, para consultar no celular, publicado em
+[emanuel36.github.io/roteiro-viagem](https://emanuel36.github.io/roteiro-viagem/). Mostra os
+voos, as hospedagens e a programação de cada cidade, com câmbio, clima e feriados.
+
+## Organização
+
+```
+roteiro-viagem/
+├── index.html   o roteiro, em slides
+└── assets/      estilo e tema claro e escuro
+```
+
+O site é publicado automaticamente a cada atualização do `main`.
+
+## Como usar
+
+- **Acesso:** abra o endereço no navegador; passe os slides com as setas ou arrastando.
+- **Câmbio, clima e feriados:** vêm de serviços públicos na hora em que a página abre.
+- **Dados:** o que você muda fica guardado só neste navegador. Nada é enviado para o site.
