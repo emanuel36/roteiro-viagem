@@ -733,11 +733,12 @@
         .scroll-list { flex: none; max-height: none; overflow: visible; padding-right: 0; }
 
         /* Progresso: barra fina no topo, cheia até o slide atual */
-        .progresso { position: fixed; z-index: 100; left: 0; right: 0;
-            top: env(safe-area-inset-top, 0px); height: 3px;
-            background: color-mix(in srgb, var(--line) 70%, transparent); }
+        /* Cápsula fina, longe das bordas: os cantos arredondados da tela não cortam a barra */
+        .progresso { position: fixed; z-index: 100; left: 24px; right: 24px;
+            top: calc(6px + env(safe-area-inset-top, 0px)); height: 3px; border-radius: 3px;
+            overflow: hidden; background: rgba(255, 255, 255, .15); }
         .progresso i { display: block; height: 100%; width: 0; background: var(--accent);
-            border-radius: 0 3px 3px 0; transition: width .35s cubic-bezier(.2, .8, .2, 1); }
+            border-radius: 3px; transition: width .35s cubic-bezier(.2, .8, .2, 1); }
 
         /* Moeda, clima e feriados: preenchidos pelo script a partir de data-moeda,
            data-pais, data-regiao e data-dia */
@@ -770,6 +771,16 @@
         .slides-container *, body { font-family: var(--ios-font) !important;
             -webkit-font-smoothing: antialiased; }
         body, html { background: #000 !important; }
+        /* Brilho suave no topo com uma cor do país; o primeiro slide fica com o azul */
+        .slide { background: radial-gradient(120% 50% at 50% 0%, var(--tom) 0%, transparent 70%),
+            #000 !important; --tom: #1a2a4a; }
+        .slide[data-pais="ES"] { --tom: #4a1414; }
+        .slide[data-pais="BE"] { --tom: #4a3a0a; }
+        .slide[data-pais="CZ"] { --tom: #102a52; }
+        .slide[data-pais="AT"] { --tom: #4a1018; }
+        .slide[data-pais="SK"] { --tom: #12285a; }
+        .slide[data-pais="HU"] { --tom: #0f3a22; }
+        .slide[data-pais="NL"] { --tom: #4a2208; }
         .content { background: transparent !important; border: 0 !important;
             padding: 8px 4px !important; width: calc(100% - 24px) !important; }
         .content > h2, .title-emoji { font-size: 34px !important; font-weight: 700 !important;
