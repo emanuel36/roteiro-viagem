@@ -765,7 +765,7 @@
            do sistema. Só muda a aparência; a estrutura da página é a mesma. */
         :root { --ios-font: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
             --l1: #fff; --l2: rgba(235, 235, 245, .6); --l3: rgba(235, 235, 245, .3);
-            --sep: rgba(84, 84, 88, .6); --g1: #1c1c1e; --g2: #2c2c2e;
+            --sep: rgba(84, 84, 88, .4); --g1: #1c1c1e; --g2: #2c2c2e;
             --blue: #0a84ff; --green: #30d158; --red: #ff453a; --orange: #ff9f0a; }
         .slides-container *, body { font-family: var(--ios-font) !important;
             -webkit-font-smoothing: antialiased; }
@@ -797,14 +797,15 @@
             font-size: 13px !important; }
 
         /* Itens: linhas da lista agrupada, com separador fino recuado */
-        .scroll-list ul { background: var(--g1); border-radius: 26px; overflow: hidden;
+        .scroll-list ul { background: var(--g1); border-radius: 16px; overflow: hidden;
             margin-bottom: 4px; }
         .scroll-list ul li, .scroll-list ul li.time-item { position: relative;
             background: transparent !important; border: 0 !important; border-radius: 0 !important;
             margin: 0 !important; min-height: 46px; padding: 11px 16px !important;
             font-size: 16px !important; line-height: 1.3; color: var(--l1) !important; }
+        /* Separadores de 1px: o Safari arredonda os de .5px e alguns somem */
         .scroll-list ul li + li::before { content: ""; position: absolute; top: 0; left: 16px;
-            right: 0; border-top: .5px solid var(--sep); }
+            right: 0; border-top: 1px solid var(--sep); }
         .scroll-list ul li.sub-item { margin-left: 0 !important; padding-left: 34px !important;
             color: var(--l2) !important; font-size: 15px !important; }
         .scroll-list ul li.sub-item::after { content: ""; position: absolute; left: 18px;
@@ -830,7 +831,7 @@
         .bonus-section { border: 0 !important; padding-top: 6px !important; }
         .bonus-title { color: var(--l2) !important; font: 400 13px var(--ios-font) !important;
             padding: 12px 16px 6px; }
-        .bonus-items { background: var(--g1); border-radius: 26px; padding: 12px 14px;
+        .bonus-items { background: var(--g1); border-radius: 16px; padding: 12px 14px;
             gap: 8px !important; }
         .bonus-tag { background: var(--g2) !important; border: 0 !important;
             border-radius: 999px !important; font: 500 14px var(--ios-font) !important;
@@ -841,15 +842,22 @@
             font: 400 13px var(--ios-font) !important; padding: 10px 16px 6px;
             margin: 0 !important; }
         .travel-table { background: var(--g1) !important; border: 0 !important;
-            border-radius: 26px !important; }
+            border-radius: 16px !important; }
+        .travel-table td:first-child, .travel-table th:first-child {
+            padding-left: 14px !important; }
+        .travel-table td:last-child, .travel-table th:last-child { padding-right: 14px !important; }
         .travel-table th { background: transparent !important; color: var(--l2) !important;
             font: 400 12px var(--ios-font) !important; padding-top: 12px !important;
-            border-bottom: .5px solid var(--sep) !important; }
-        .travel-table td { border-bottom: .5px solid var(--sep) !important;
+            border-bottom: 1px solid var(--sep) !important; }
+        .travel-table td { border-bottom: 1px solid var(--sep) !important;
             font-size: 12px !important; }
+        .travel-table tr:last-child td { border-bottom: 0 !important; }
         .time-cell, .day-cell, .duration-cell, .city-code, .travel-table td {
             font-family: var(--ios-font) !important; font-variant-numeric: tabular-nums; }
-        .day-cell { color: var(--blue) !important; }
+        /* Dia da viagem numa cápsula cinza */
+        .day-cell { color: var(--l1) !important; }
+        .day-cell span { display: inline-block; min-width: 26px; padding: 2px 6px;
+            border-radius: 999px; background: var(--g2); text-align: center; font-weight: 600; }
         .time-cell { color: var(--l1) !important; }
         .duration-cell { color: var(--l2) !important; font-size: 13px !important; }
         .hotels-table tr:last-child td { border-top: 0 !important; }
@@ -881,84 +889,84 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td class="day-cell">09</td>
+                        <td class="day-cell"><span>09</span></td>
                         <td><div class="route-cell"><span class="flag">🇧🇷</span><span class="city-code">REC</span><span class="transport-icon">✈️</span><span class="flag">🇪🇸</span><span class="city-code">MAD</span></div></td>
                         <td class="time-cell">18:15</td>
                         <td class="time-cell">06:15+1</td>
                         <td class="time-cell">12h</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">10</td>
+                        <td class="day-cell"><span>10</span></td>
                         <td><div class="route-cell"><span class="flag">🇪🇸</span><span class="city-code">MAD</span><span class="transport-icon">✈️</span><span class="flag">🇧🇪</span><span class="city-code">BRU</span></div></td>
                         <td class="time-cell">16:35</td>
                         <td class="time-cell">19:00</td>
                         <td class="time-cell">2h 25m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">12</td>
+                        <td class="day-cell"><span>12</span></td>
                         <td><div class="route-cell"><span class="flag">🇧🇪</span><span class="city-code">BRU</span><span class="transport-icon">✈️</span><span class="flag">🇨🇿</span><span class="city-code">PRG</span></div></td>
                         <td class="time-cell">09:25</td>
                         <td class="time-cell">10:50</td>
                         <td class="time-cell">1h 25m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">14</td>
+                        <td class="day-cell"><span>14</span></td>
                         <td><div class="route-cell"><span class="flag">🇨🇿</span><span class="city-code">PRG</span><span class="transport-icon">🚆</span><span class="flag">🇦🇹</span><span class="city-code">VIE</span></div></td>
                         <td class="time-cell">13:01</td>
                         <td class="time-cell">17:21</td>
                         <td class="time-cell">4h 20m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">16</td>
+                        <td class="day-cell"><span>16</span></td>
                         <td><div class="route-cell"><span class="flag">🇦🇹</span><span class="city-code">VIE</span><span class="transport-icon">🚆</span><span class="flag">🇦🇹</span><span class="city-code">SEM</span></div></td>
                         <td class="time-cell">07:24</td>
                         <td class="time-cell">09:24</td>
                         <td class="time-cell">2h 00m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">16</td>
+                        <td class="day-cell"><span>16</span></td>
                         <td><div class="route-cell"><span class="flag">🇦🇹</span><span class="city-code">SEM</span><span class="transport-icon">🚆</span><span class="flag">🇦🇹</span><span class="city-code">VIE</span></div></td>
                         <td class="time-cell">18:42</td>
                         <td class="time-cell">20:36</td>
                         <td class="time-cell">1h 54m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">17</td>
+                        <td class="day-cell"><span>17</span></td>
                         <td><div class="route-cell"><span class="flag">🇦🇹</span><span class="city-code">VIE</span><span class="transport-icon">🚆</span><span class="flag">🇸🇰</span><span class="city-code">BTS</span></div></td>
                         <td class="time-cell">07:45</td>
                         <td class="time-cell">08:44</td>
                         <td class="time-cell">0h 59m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">17</td>
+                        <td class="day-cell"><span>17</span></td>
                         <td><div class="route-cell"><span class="flag">🇸🇰</span><span class="city-code">BTS</span><span class="transport-icon">🚆</span><span class="flag">🇭🇺</span><span class="city-code">BUD</span></div></td>
                         <td class="time-cell">16:05</td>
                         <td class="time-cell">18:28</td>
                         <td class="time-cell">2h 23m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">20</td>
+                        <td class="day-cell"><span>20</span></td>
                         <td><div class="route-cell"><span class="flag">🇭🇺</span><span class="city-code">BUD</span><span class="transport-icon">✈️</span><span class="flag">🇧🇪</span><span class="city-code">BRU</span></div></td>
                         <td class="time-cell">06:20</td>
                         <td class="time-cell">08:30</td>
                         <td class="time-cell">2h 10m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">20</td>
+                        <td class="day-cell"><span>20</span></td>
                         <td><div class="route-cell"><span class="flag">🇧🇪</span><span class="city-code">BRU</span><span class="transport-icon">🚌</span><span class="flag">🇳🇱</span><span class="city-code">AMS</span></div></td>
                         <td class="time-cell">09:45</td>
                         <td class="time-cell">13:00</td>
                         <td class="time-cell">3h 15m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">22</td>
+                        <td class="day-cell"><span>22</span></td>
                         <td><div class="route-cell"><span class="flag">🇳🇱</span><span class="city-code">AMS</span><span class="transport-icon">🚌</span><span class="flag">🇧🇪</span><span class="city-code">BRU</span></div></td>
                         <td class="time-cell">15:15</td>
                         <td class="time-cell">18:40</td>
                         <td class="time-cell">3h 25m</td>
                     </tr>
                     <tr>
-                        <td class="day-cell">23</td>
+                        <td class="day-cell"><span>23</span></td>
                         <td><div class="route-cell"><span class="flag">🇧🇪</span><span class="city-code">BRU</span><span class="transport-icon">✈️</span><span class="flag">🇧🇷</span><span class="city-code">REC</span></div></td>
                         <td class="time-cell">07:00</td>
                         <td class="time-cell">16:45</td>
