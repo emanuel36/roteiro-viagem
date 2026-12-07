@@ -2,30 +2,14 @@
    Cada página carrega este arquivo e só acrescenta o que é dela. */
 
 :root {
-  color-scheme: light;
-  --ground: #f4f4f5; --surface: #ffffff; --sunken: #ececef; --ink: #18181b; --muted: #5c5c66;
-  --line: #dcdce1; --accent: #3d5fa8; --accent-soft: #e7ecf6;
-  --ok: #1a7f37; --ok-soft: #dafbe1; --warn: #9a6700; --warn-soft: #fff8c5;
-  --miss: #cf222e; --miss-soft: #ffebe9;
-  --font-display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
-  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --ground: #131315; --surface: #1b1b1f; --sunken: #232328; --ink: #e7e7ea;
-    --muted: #a1a1aa; --line: #303037; --accent: #93aee6; --accent-soft: #232b3b;
-    --ok: #4ac26b; --ok-soft: #12321d; --warn: #d4a72c; --warn-soft: #3a2e0c;
-    --miss: #ff7b72; --miss-soft: #3d1416;
-  }
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
   --ground: #131315; --surface: #1b1b1f; --sunken: #232328; --ink: #e7e7ea;
   --muted: #a1a1aa; --line: #303037; --accent: #93aee6; --accent-soft: #232b3b;
   --ok: #4ac26b; --ok-soft: #12321d; --warn: #d4a72c; --warn-soft: #3a2e0c;
   --miss: #ff7b72; --miss-soft: #3d1416;
+  --font-display: -apple-system, "SF Pro Display", "Inter", system-ui, sans-serif;
+  --font-body: -apple-system, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -85,18 +69,11 @@ input:focus, select:focus { outline: none; border-color: var(--accent);
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-/* Botão de tema, à direita da barra */
-.theme-btn { font: 500 13px var(--font-body); color: var(--ink); background: var(--surface);
-  border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer;
-  white-space: nowrap; }
-.theme-btn:hover { border-color: var(--accent); color: var(--accent); }
-
-/* Celular: nome do site e botão de tema na primeira linha, abas na segunda */
+/* Celular: nome do site na primeira linha, abas na segunda */
 nav.tabs { scrollbar-width: none; }
 nav.tabs::-webkit-scrollbar { display: none; }
 @media (max-width: 640px) {
   header.top { gap: .5rem; padding-block: .5rem; }
-  .theme-btn { margin-left: auto; }
   nav.tabs { order: 3; flex: 1 0 100%; margin: 0 -4px; }
   nav.tabs a { padding: 5px 10px; }
 }
